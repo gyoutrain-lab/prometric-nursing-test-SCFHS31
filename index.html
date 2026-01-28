@@ -1,0 +1,158 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometric Practice Test</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f9f9f9; padding:20px; }
+.container { max-width:720px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 15px rgba(0,0,0,.1);}
+h1{text-align:center;}
+.question{font-weight:bold;margin-bottom:15px;}
+.options button{width:100%;padding:10px;margin:6px 0;text-align:left;border-radius:5px;border:1px solid #ccc;background:#f0f0f0;cursor:pointer;}
+.options button:hover{background:#e0e0e0;}
+.feedback{margin-top:10px;font-weight:bold;}
+.next-btn,.start-btn{margin-top:20px;padding:10px 20px;border:none;border-radius:5px;background:#007bff;color:#fff;cursor:pointer;}
+input{width:100%;padding:10px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Prometric Practice Test</h1>
+
+<div id="nameScreen">
+<label>Enter Your Name:</label>
+<input id="takerName" placeholder="Your Name">
+<button class="start-btn" id="startBtn">Start Test</button>
+</div>
+
+<div id="quiz" style="display:none;">
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div id="feedback" class="feedback"></div>
+<button id="nextBtn" class="next-btn">Next</button>
+</div>
+
+<div id="result" style="display:none;">
+<h2>Test Result</h2>
+<p>Name: <span id="displayName"></span></p>
+<p>Score: <span id="score"></span> / <span id="total"></span></p>
+</div>
+</div>
+
+<script>
+const questions_hard2 = [
+{q:"Post-thyroidectomy patient develops stridor and neck swelling 4 hours post-op. Priority action?",o:["Open incision at bedside","Administer oxygen","Prepare for intubation","Call surgeon"],a:0},
+{q:"Septic shock patient MAP remains 58 despite fluids and norepinephrine. Next expected order?",o:["Add vasopressin","Increase IV fluids","Start diuretics","Insert chest tube"],a:0},
+{q:"Patient on mechanical ventilation has sudden high peak pressures and hypotension. Likely cause?",o:["Tension pneumothorax","Pulmonary edema","Endotracheal obstruction","ARDS"],a:0},
+{q:"DKA patient pH 7.05 potassium 5.8. First medication to administer?",o:["Insulin infusion","Sodium bicarbonate","Potassium replacement","Calcium gluconate"],a:0},
+{q:"Massive GI bleed patient INR 6.8 actively bleeding. Priority treatment?",o:["Fresh frozen plasma","Hold warfarin","Vitamin K oral","Packed RBC only"],a:0},
+{q:"Post-op abdominal surgery patient sudden severe pain rigid abdomen hypotension. Suspect?",o:["Peritonitis","Paralytic ileus","Atelectasis","Urinary retention"],a:0},
+{q:"Ventilated patient PaCO2 rising despite increased rate. Best interpretation?",o:["Increased dead space","Inadequate sedation","Fluid overload","Low oxygen delivery"],a:0},
+{q:"Burn patient 30% TBSA day 2 develops hyponatremia. Cause?",o:["Fluid shifts","Renal failure","Excess sodium loss","SIADH"],a:0},
+{q:"Patient with myasthenia gravis develops respiratory distress. Priority intervention?",o:["Assess vital capacity","Administer bronchodilator","Give opioids","Increase IV fluids"],a:0},
+{q:"Post-liver transplant patient sudden fever hypotension confusion. Concern?",o:["Acute rejection","Sepsis","Medication reaction","Hepatic encephalopathy"],a:0},
+
+{q:"Trauma patient hypotensive with distended neck veins and muffled heart sounds. Diagnosis?",o:["Cardiac tamponade","Tension pneumothorax","Hypovolemic shock","Neurogenic shock"],a:0},
+{q:"Patient with PE on heparin suddenly hypotensive with flank pain. Suspect?",o:["Retroperitoneal bleed","Recurrent PE","Septic shock","MI"],a:0},
+{q:"Severe asthma patient silent chest and rising CO2. Next step?",o:["Prepare for intubation","Repeat bronchodilator","Increase oxygen","Give anxiolytic"],a:0},
+{q:"Postpartum patient with hypertension headache visual changes. Priority medication?",o:["Magnesium sulfate","Oxytocin","Hydralazine","Furosemide"],a:0},
+{q:"Neurosurgery patient sudden clear drainage from nose positive glucose. Indicates?",o:["CSF leak","Allergic rhinitis","Sinus infection","Normal finding"],a:0},
+{q:"Patient with pancreatitis develops hypocalcemia. Pathophysiology?",o:["Fat saponification","Renal failure","Vitamin D deficiency","Hypoparathyroidism"],a:0},
+{q:"Ventilated patient with ARDS PaO2 remains low despite high FiO2. Best strategy?",o:["Apply PEEP","Increase tidal volume","Decrease respiratory rate","Administer diuretics"],a:0},
+{q:"Post-op cardiac surgery patient sudden chest tube output 300 mL in 1 hour. Action?",o:["Notify surgeon immediately","Continue monitoring","Increase IV fluids","Reinforce dressing"],a:0},
+{q:"Alcohol withdrawal patient hallucinations tremors hypertension. Priority drug?",o:["Benzodiazepine","Antipsychotic","Beta blocker","Opioid"],a:0},
+{q:"Patient with acute kidney injury and metabolic acidosis. Compensation expected?",o:["Hyperventilation","Hypoventilation","Bradycardia","Urinary retention"],a:0},
+
+{q:"Spinal cord injury above T6 develops bradycardia hypotension warm skin. Type of shock?",o:["Neurogenic","Hypovolemic","Cardiogenic","Septic"],a:0},
+{q:"Patient with severe head injury PaCO2 55 mmHg. Nursing priority?",o:["Increase ventilation","Administer mannitol","Lower HOB","Give sedative"],a:0},
+{q:"Massive transfusion patient tingling muscle twitching. Cause?",o:["Hypocalcemia","Hyperkalemia","Hypoglycemia","Air embolism"],a:0},
+{q:"Patient on TPN develops fever hyperglycemia elevated triglycerides. Complication?",o:["Catheter-related infection","Refeeding syndrome","Fluid overload","Electrolyte imbalance"],a:0},
+{q:"Pulmonary embolism patient develops sudden hypotension JVD. Mechanism?",o:["Right ventricular failure","Left ventricular failure","Hypovolemia","Vagal response"],a:0},
+{q:"Patient with SIADH expected laboratory finding?",o:["Low serum osmolality","High sodium","High urine output","Metabolic acidosis"],a:0},
+{q:"Post-op bariatric surgery patient tachycardia abdominal pain shoulder pain. Suspect?",o:["Anastomotic leak","Dumping syndrome","Ileus","Gallstones"],a:0},
+{q:"Neonate with respiratory distress grunting nasal flaring. Primary problem?",o:["Impaired gas exchange","Fluid overload","Infection","Hypoglycemia"],a:0},
+{q:"Patient on digoxin develops nausea yellow vision. Next action?",o:["Check digoxin level","Give antiemetic","Administer potassium","Hold next dose only"],a:0},
+{q:"Septic patient lactate remains elevated after resuscitation. Indicates?",o:["Ongoing tissue hypoxia","Resolved shock","Renal failure","Metabolic alkalosis"],a:0},
+
+{q:"Traumatic brain injury patient sudden polyuria low urine specific gravity. Cause?",o:["Diabetes insipidus","SIADH","Acute kidney injury","Osmotic diuresis"],a:0},
+{q:"Post-op orthopedic patient sudden hypoxia petechiae confusion. Diagnosis?",o:["Fat embolism syndrome","Pulmonary embolism","ARDS","Stroke"],a:0},
+{q:"Severe preeclampsia patient absent reflexes respiratory depression. Cause?",o:["Magnesium toxicity","Cerebral edema","Eclampsia","Hypocalcemia"],a:0},
+{q:"Burn patient with dark urine elevated CK. Complication?",o:["Rhabdomyolysis","Hemolysis","Renal infection","Dehydration"],a:0},
+{q:"Patient with bowel obstruction develops metabolic alkalosis. Mechanism?",o:["Loss of gastric acid","Renal compensation","Respiratory retention","Lactic acidosis"],a:0},
+{q:"Ventilator alarm low pressure sounding. Likely cause?",o:["Disconnection","Kinked tubing","Secretions","Bronchospasm"],a:0},
+{q:"Post-cardiac arrest patient comatose. Evidence-based temperature target?",o:["32–36°C","37–38°C","Below 30°C","No control needed"],a:0},
+{q:"Acute stroke patient BP 210/110 not thrombolysis candidate. Management?",o:["Careful BP reduction","Immediate normalization","No treatment","Give diuretics"],a:0},
+{q:"Massive hemothorax initial chest tube output 1600 mL. Next step?",o:["Immediate surgery","Clamp tube","Increase suction","Observe"],a:0},
+{q:"Patient with severe hyponatremia corrected too fast. Risk?",o:["Osmotic demyelination","Cerebral edema","Seizure control","Renal failure"],a:0},
+
+{q:"Post-op patient sudden agitation hypoxia normal chest X-ray. Early sign of?",o:["Pulmonary embolism","Atelectasis","Pneumonia","Heart failure"],a:0},
+{q:"Patient with cirrhosis develops SBP. Expected finding?",o:["Elevated neutrophils in ascites","High glucose","Low protein","Sterile fluid"],a:0},
+{q:"ARDS patient tidal volume strategy recommended?",o:["Low tidal volume","High tidal volume","Pressure support only","Spontaneous breathing"],a:0},
+{q:"Hyperkalemia refractory to medical therapy. Definitive treatment?",o:["Hemodialysis","Loop diuretic","Sodium bicarbonate","Insulin bolus"],a:0},
+{q:"Patient post-thrombolysis sudden headache vomiting hypertension. Suspect?",o:["Intracranial hemorrhage","Reperfusion injury","Migraine","Anxiety"],a:0},
+{q:"Sepsis bundle within first hour includes?",o:["Blood cultures before antibiotics","Delay antibiotics","Urine culture only","Steroids first"],a:0},
+{q:"Mechanical ventilation patient develops hypotension after PEEP increase. Cause?",o:["Decreased venous return","Improved oxygenation","Fluid overload","Improved preload"],a:0},
+{q:"Patient with acute limb ischemia six Ps present. First priority?",o:["Restore perfusion","Pain control","Antibiotics","Imaging"],a:0},
+{q:"Post-op patient develops sudden hyperthermia muscle rigidity acidosis. Cause?",o:["Malignant hyperthermia","Sepsis","Thyroid storm","Neuroleptic syndrome"],a:0},
+{q:"Massive trauma patient hypothermia coagulopathy acidosis. Known as?",o:["Lethal triad","Shock triad","Trauma cascade","Sepsis complex"],a:0}
+];
+
+
+
+// shuffle
+function shuffleQuestion(q){
+  const o=[...q.o];const c=o[q.a];
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+  return {...q,o,a:o.indexOf(c)};
+}
+
+let shuffled=questions.map(shuffleQuestion);
+let i=0,score=0,name="";
+
+function showQ(){
+  const q=shuffled[i];
+  question.innerText=`Q${i+1}. ${q.q}`;
+  options.innerHTML="";
+  q.o.forEach((t,x)=>{
+    const b=document.createElement("button");
+    b.innerText=String.fromCharCode(65+x)+". "+t;
+    b.onclick=()=>check(x);
+    options.appendChild(b);
+  });
+  feedback.innerText="";
+}
+
+function check(x){
+  const q=shuffled[i];
+  if(x===q.a){feedback.innerText="Correct";feedback.style.color="green";score++;}
+  else{feedback.innerText="Wrong. Correct: "+q.o[q.a];feedback.style.color="red";}
+  nextBtn.style.display="block";
+}
+
+nextBtn.onclick=()=>{
+  i++;
+  if(i<shuffled.length){showQ();nextBtn.style.display="none";}
+  else{
+    quiz.style.display="none";
+    result.style.display="block";
+    displayName.innerText=name;
+    scoreSpan.innerText=score;
+    total.innerText=shuffled.length;
+  }
+};
+
+startBtn.onclick=()=>{
+  if(!takerName.value.trim()) return alert("Enter name");
+  name=takerName.value;
+  nameScreen.style.display="none";
+  quiz.style.display="block";
+  nextBtn.style.display="none";
+  showQ();
+};
+</script>
+</body>
+</html>
